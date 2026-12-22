@@ -1,9 +1,9 @@
 import Stripe from "stripe"
-export function stripeTest() {
-  const key =
-    process.env.NEXT_PUBLIC_BILLING_TEST === "true" ? process.env.STRIPE_SECRET_KEY : undefined
-  return key?.startsWith("sk_test_") ? new Stripe(key) : null
+export const live = process.env.NEXT_PUBLIC_BILLING_LIVE === "true"
+export function stripeClient() {
+  const key = process.env.STRIPE_SECRET_KEY
+  if (live && !process.env.APP_URL?.startsWith("https://")) return null
+  if (!live && process.env.NEXT_PUBLIC_BILLING_TEST !== "true") return null
+  return key?.startsWith(live ? "sk_live_" : "sk_test_") ? new Stripe(key) : null
 }
-export const prices = {
-  credits: process.env.STRIPE_CREDITS_PRICE,
-}
+export const prices = { credits: process.env.STRIPE_CREDITS_PRICE }

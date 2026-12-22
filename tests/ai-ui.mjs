@@ -100,6 +100,67 @@ try {
     await editor.getByText("Apply to Professional summary", { exact: true }).click()
     assert.match(await editor.locator(".canvas").innerText(), /Test draft for review/)
     console.log("Member model selection, consent, low balance and review passed")
+    const back = {
+      id: crypto.randomUUID(),
+      version: crypto.randomUUID(),
+      provider: "mistral",
+      model: "alternative",
+      cost: 2,
+    }
+    await editor.route("**/api/assist/options", (r) =>
+      r.fulfill({
+        json: {
+          plan: "premium",
+          credits: 70,
+          fallback: true,
+          models: [{ id, version, provider: "groq", model: "my-test-model", cost: 3 }, back],
+        },
+      }),
+    )
+    await editor.route("**/api/assist", (r) => {
+      body = r.request().postDataJSON()
+      const fields = JSON.parse(body.resume)
+      fields[0] = body.task === "Tailor resume" ? "Targeted content" : "Designer de produit"
+      return r.fulfill({ json: { text: JSON.stringify(fields), credits: 50 } })
+    })
+    await editor.getByRole("button", { name: "Refresh", exact: true }).click()
+    await editor.getByText("70 credits left").waitFor()
+    const tool = editor.locator(".assistant select").first()
+    await tool.selectOption("Tailor resume")
+    await editor.getByLabel("Automatic fallback").selectOption(back.version)
+    await editor.locator(".assistant textarea").first().fill("Product designer and researcher")
+    await editor.getByRole("checkbox", { name: /Mistral/ }).check()
+    await button.click()
+    await editor.getByText("Apply tailored resume").click()
+    assert.match(await editor.locator(".canvas").innerText(), /Targeted content/)
+    assert.equal(body.fallback.version, back.version)
+    await tool.selectOption("Translate resume")
+    await editor.getByRole("checkbox", { name: /Mistral/ }).check()
+    await button.click()
+    await editor.getByText("Apply translated resume").click()
+    assert.match(await editor.locator(".canvas").innerText(), /Designer de produit/)
+    assert.equal(body.language, "French")
+    let shared
+    await editor.route("**/api/studio", (r) => {
+      const { op, a } = r.request().postDataJSON()
+      if (op === "share") shared = a.payload
+      return r.fulfill({ json: { plan: "premium", links: [], tickets: [] } })
+    })
+    await editor.getByRole("button", { name: "Career hub" }).click()
+    await editor.getByRole("button", { name: "Share", exact: true }).click()
+    const create = editor.getByRole("button", { name: "Create link" })
+    await create.waitFor()
+    assert(await create.isDisabled())
+    await editor.getByLabel("I agree to publish this copy.").check()
+    const sharing = editor.waitForResponse("**/api/studio")
+    await create.click()
+    await sharing
+    assert.equal(shared.photo, "")
+    assert.equal(shared.person.email, "")
+    assert.equal(shared.person.phone, "")
+    console.log(
+      "Targeted CV, translation review, fallback choice and public snapshot redaction passed",
+    )
   }
   assert.deepEqual(errors, [])
 } finally {

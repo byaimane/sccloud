@@ -15,7 +15,11 @@ create table vault.secrets(id uuid default gen_random_uuid(), name text,secret t
 create view vault.decrypted_secrets as select id,secret as decrypted_secret from vault.secrets;
 create function vault.create_secret(k text,n text) returns uuid language sql as $$ insert into vault.secrets(name,secret) values(n,k) returning id $$;
 create function vault.update_secret(i uuid,k text) returns void language sql as $$ update vault.secrets set secret=k where id=i $$;`)
-  for (const file of ["202612210001_resumecraft", "202612210002_ai_providers"])
+  for (const file of [
+    "202612210001_resumecraft",
+    "202612210002_ai_providers",
+    "20261222165308_career_suite",
+  ])
     await db.exec(readFileSync("supabase/migrations/" + file + ".sql", "utf8"))
   await db.exec("insert into resumecraft.owners(email) values ('owner@example.com')")
   const login = (id) => db.exec("set role authenticated; set mock.uid='" + id + "'")

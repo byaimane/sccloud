@@ -306,7 +306,9 @@ export function Methods({ data, edit, ready, demo }: Props & { ready: Provider[]
               : demo
                 ? "Demo enabled"
                 : ready.includes(m.id)
-                  ? "Sandbox ready"
+                  ? process.env.NEXT_PUBLIC_BILLING_LIVE === "true"
+                    ? "Live ready"
+                    : "Sandbox ready"
                   : "Setup needed"}
           </span>
           <button className="secondary" onClick={() => edit({ type: "method", gateway: m })}>
@@ -332,8 +334,9 @@ export function Methods({ data, edit, ready, demo }: Props & { ready: Provider[]
       )}
       <div className="infoPanel">
         <ShieldCheck />
-        Sandbox only. Store provider credentials in the server environment. Customers can only
-        select methods that are enabled and configured.
+        {process.env.NEXT_PUBLIC_BILLING_LIVE === "true" ? "Live mode." : "Sandbox only."} Store
+        provider credentials in the server environment. Customers can only select methods that are
+        enabled and configured.
       </div>
     </div>
   )
@@ -419,8 +422,7 @@ export function EditModal({
           {p.provider === "bank" && p.status === "Pending" && (
             <>
               <p>
-                Confirm the simulated transfer to grant Lifetime access. This records a test
-                payment.
+                Confirm receipt of this transfer to grant Lifetime access. This records a payment.
               </p>
               <div className="row">
                 <button
@@ -548,7 +550,7 @@ export function EditModal({
                 {field("Checkout label", "label", gateway.label)}
                 {id === "bank" ? (
                   <label className="field">
-                    Test transfer instructions
+                    Transfer instructions
                     <textarea
                       maxLength={480}
                       rows={4}
@@ -560,12 +562,12 @@ export function EditModal({
                 ) : (
                   <p>
                     {id === "paypal"
-                      ? "Use PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET from a PayPal sandbox app."
-                      : "Use STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET from Stripe test mode."}{" "}
+                      ? "Use PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET for this billing mode."
+                      : "Use STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET for this billing mode."}{" "}
                     Set these on the server. Do not enter secrets here.
                   </p>
                 )}
-                {check("Enable for test checkout", "enabled", gateway.enabled)}
+                {check("Enable for checkout", "enabled", gateway.enabled)}
               </div>
             </>
           )}

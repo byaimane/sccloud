@@ -311,3 +311,6 @@
   overflow: visible;
   background: transparent;
 }
+.paper :is(p, h2, h3, li, .role) {
+  unicode-bidi: plaintext;
+}

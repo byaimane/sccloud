@@ -1,12 +1,15 @@
+import { useLocale } from "./Locale"
 import { X, Check, Palette } from "lucide-react"
 import { useEffect, useRef } from "react"
 import { colors, CV, templates, styleFor } from "@/lib/resume"
 import { Paper, dimensions } from "./Paper"
 export function Logo() {
+  const { brand } = useLocale()
   return (
     <a className="brand" href="/home" title="ResumeCraft AI home">
-      <img src="/logo.svg" alt="" />
-      ResumeCraft<span>AI</span>
+      <img src={brand.logo || "/logo.svg"} alt="" />
+      {brand.brand}
+      <span>AI</span>
     </a>
   )
 }
@@ -106,6 +109,7 @@ export function Gallery({ cv, select }: { cv: CV; select: (t: CV["template"]) =>
     <div className="gallery">
       {templates.map((t) => (
         <button
+          aria-label={t}
           className="template"
           key={t}
           aria-pressed={cv.template === t}
@@ -118,6 +122,9 @@ export function Gallery({ cv, select }: { cv: CV; select: (t: CV["template"]) =>
           </div>
           <span>
             {t}
+            {!["Modern", "Minimalist", "ATS"].includes(t) && (
+              <small className="tierNote">Pro</small>
+            )}
             {cv.template === t && <Check />}
           </span>
         </button>

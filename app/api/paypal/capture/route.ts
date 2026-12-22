@@ -4,7 +4,7 @@ import { paypal } from "@/lib/paypal"
 import { readJSON } from "@/lib/server"
 export async function POST(req: NextRequest) {
   const db = admin()
-  if (!db || !readyMethods().includes("paypal")) return fail("PayPal sandbox disabled.", 503)
+  if (!db || !readyMethods().includes("paypal")) return fail("PayPal disabled.", 503)
   const auth = await member(req)
   if (auth instanceof Response) return auth
   const id = (await readJSON(req, 500))?.id

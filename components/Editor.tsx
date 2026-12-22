@@ -1,3 +1,4 @@
+import { useLocale } from "./Locale"
 import { useRef, useState } from "react"
 import {
   UserRound,
@@ -66,14 +67,16 @@ function FieldInput({
   lines?: number
   max?: number
 }) {
+  const { t } = useLocale()
   return (
     <label className="field">
-      {label}
+      {t(label)}
       {lines ? (
         <textarea
           rows={lines}
           value={value}
           maxLength={max}
+          dir="auto"
           placeholder={placeholder}
           onChange={(e) => set(e.target.value)}
         />
@@ -81,6 +84,7 @@ function FieldInput({
         <input
           value={value}
           maxLength={max}
+          dir="auto"
           placeholder={placeholder}
           onChange={(e) => set(e.target.value)}
         />
@@ -89,6 +93,7 @@ function FieldInput({
   )
 }
 function Personal({ cv, edit }: { cv: CV; edit: Props["edit"] }) {
+  const { t } = useLocale()
   const file = useRef<HTMLInputElement>(null)
   const [more, show] = useState(Boolean(cv.person.extra || cv.person.linkedin))
   const field = (k: Field) => (
@@ -143,16 +148,16 @@ function Personal({ cv, edit }: { cv: CV; edit: Props["edit"] }) {
         <div>
           <button className="change" onClick={() => file.current?.click()}>
             {cv.photo ? (
-              "Change photo"
+              t("Change photo")
             ) : (
               <>
-                <ImageUp /> Upload photo
+                <ImageUp /> {t("Upload photo")}
               </>
             )}
           </button>
           {cv.photo && (
             <button className="remove" onClick={() => edit({ photo: "" })}>
-              Remove
+              {t("Remove")}
             </button>
           )}
         </div>
@@ -172,12 +177,13 @@ function Personal({ cv, edit }: { cv: CV; edit: Props["edit"] }) {
       )}
       <button className="link full" onClick={() => show(!more)}>
         {more ? <ChevronUp /> : <Plus />}
-        {more ? "Hide additional details" : "Add more details"}
+        {t(more ? "Hide additional details" : "Add more details")}
       </button>
     </div>
   )
 }
 export function Editor({ cv, edit, ai }: { ai: (s: Section, index?: number) => void } & Props) {
+  const { t } = useLocale()
   const [open, toggle] = useState("personal")
   const [adding, add] = useState(false)
   const [score, details] = useState(false)
@@ -206,14 +212,14 @@ export function Editor({ cv, edit, ai }: { ai: (s: Section, index?: number) => v
         <button aria-expanded={score} onClick={() => details(!score)}>
           <span className="row">
             <Gauge />
-            Resume strength
+            {t("Resume strength")}
           </span>
           <b>{pct}%</b>
           <div className="meter">
             <div style={{ width: pct + "%" }} />
           </div>
           <span className="tip">
-            {score ? "Hide tips" : "View tips"}
+            {t(score ? "Hide tips" : "View tips")}
             {score ? <ChevronUp /> : <ArrowUpRight />}
           </span>
         </button>
@@ -221,9 +227,9 @@ export function Editor({ cv, edit, ai }: { ai: (s: Section, index?: number) => v
           <div className="checks">
             <p>Each check adds 10 points. This measures completeness, not hiring outcomes.</p>
             {list.map(([label, ok]) => (
-              <div key={label}>
+              <div key={t(label)}>
                 {ok ? <CheckCircle2 color="#0aaa80" /> : <Circle />}
-                {label}
+                {t(label)}
               </div>
             ))}
           </div>
@@ -239,7 +245,8 @@ export function Editor({ cv, edit, ai }: { ai: (s: Section, index?: number) => v
             <span className="tile">
               <UserRound />
             </span>
-            Personal details{open === "personal" ? <ChevronUp /> : <ChevronDown />}
+            {t("Personal details")}
+            {open === "personal" ? <ChevronUp /> : <ChevronDown />}
           </button>
           {open === "personal" && <Personal cv={cv} edit={edit} />}
         </div>
@@ -266,7 +273,7 @@ export function Editor({ cv, edit, ai }: { ai: (s: Section, index?: number) => v
                   <span className="tile">
                     <Icon />
                   </span>
-                  <span>{s.title || titles[s.kind]}</span>
+                  <span>{t(s.title || titles[s.kind])}</span>
                   {s.kind === "summary" && (
                     <span className="aiPill">
                       <Sparkles />
@@ -311,7 +318,7 @@ export function Editor({ cv, edit, ai }: { ai: (s: Section, index?: number) => v
                       />
                       <button className="link purple" onClick={() => ai(s)}>
                         <Sparkles />
-                        Writing assistant
+                        {t("Writing assistant")}
                       </button>
                     </>
                   )}
@@ -356,7 +363,7 @@ export function Editor({ cv, edit, ai }: { ai: (s: Section, index?: number) => v
                         />
                         <button className="link purple" onClick={() => ai(s, i)}>
                           <Sparkles />
-                          Writing assistant
+                          {t("Writing assistant")}
                         </button>
                       </div>
                     )
@@ -368,7 +375,7 @@ export function Editor({ cv, edit, ai }: { ai: (s: Section, index?: number) => v
                       disabled={s.items.length >= 50}
                     >
                       <Plus />
-                      Add entry
+                      {t("Add entry")}
                     </button>
                   )}
                   <div className="row">
@@ -394,7 +401,7 @@ export function Editor({ cv, edit, ai }: { ai: (s: Section, index?: number) => v
                       }
                     >
                       <Trash2 />
-                      Remove section
+                      {t("Remove section")}
                     </button>
                   </div>
                 </div>
@@ -405,7 +412,7 @@ export function Editor({ cv, edit, ai }: { ai: (s: Section, index?: number) => v
         {cv.sections.length < 25 && (
           <button className="secondary" onClick={() => add(!adding)}>
             <Plus />
-            Add section
+            {t("Add section")}
           </button>
         )}
         {adding && (
@@ -423,7 +430,7 @@ export function Editor({ cv, edit, ai }: { ai: (s: Section, index?: number) => v
                     select(s.id)
                   }}
                 >
-                  {titles[k]}
+                  {t(titles[k])}
                 </button>
               ))}
           </div>
@@ -476,11 +483,12 @@ const labels: Record<string, string[]> = {
   ],
 }
 export function Design({ cv, edit }: Props) {
+  const { t } = useLocale()
   return (
     <div className="stack settings">
-      <h2>Design settings</h2>
+      <h2>{t("Design settings")}</h2>
       <label className="field">
-        Change standard section headings
+        {t("Change standard section headings")}
         <select
           value=""
           onChange={(e) => {
@@ -495,17 +503,17 @@ export function Design({ cv, edit }: Props) {
           }}
         >
           <option value="" disabled>
-            Choose a language
+            {t("Choose a language")}
           </option>
           {Object.keys(labels).map((l) => (
             <option key={l}>{l}</option>
           ))}
         </select>
       </label>
-      <b>Accent color</b>
+      <b>{t("Accent color")}</b>
       <Colors custom color={cv.color} set={(color) => edit({ color })} />
       <label className="field">
-        Font family
+        {t("Font family")}
         <select value={cv.font} onChange={(e) => edit({ font: e.target.value as CV["font"] })}>
           {fonts.map((f) => (
             <option key={f} value={f}>
@@ -522,7 +530,7 @@ export function Design({ cv, edit }: Props) {
         ] as const
       ).map(([k, label, min, max, step]) => (
         <label className="field" key={k}>
-          {label} · {cv[k]}
+          {t(label)} · {cv[k]}
           {k !== "space" && " px"}
           <input
             type="range"
@@ -535,7 +543,7 @@ export function Design({ cv, edit }: Props) {
         </label>
       ))}
       <label className="field">
-        Paper size
+        {t("Paper size")}
         <select
           value={cv.format}
           onChange={(e) => edit({ format: e.target.value as CV["format"] })}
@@ -557,7 +565,7 @@ export function Design({ cv, edit }: Props) {
           })
         }
       >
-        Reset formatting
+        {t("Reset formatting")}
       </button>
     </div>
   )

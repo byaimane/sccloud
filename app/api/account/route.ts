@@ -2,7 +2,7 @@ import { NextRequest } from "next/server"
 import { requestDb, dbError, readyMethods, fail } from "@/lib/member"
 import { readJSON } from "@/lib/server"
 import { schema } from "@/lib/resume"
-import { stripeTest } from "@/lib/billing"
+import { stripeClient } from "@/lib/billing"
 import type { Gateway } from "@/lib/console"
 export async function POST(req: NextRequest) {
   const auth = requestDb(req)
@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
     {
       ...data,
       methods: (data.methods || []).filter((m: Gateway) => ready.includes(m.id)),
-      portal: !!stripeTest(),
+      portal: !!stripeClient(),
       pack: !!process.env.STRIPE_CREDITS_PRICE,
     },
     { headers: { "cache-control": "private, no-store" } },

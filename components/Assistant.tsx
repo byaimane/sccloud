@@ -1,7 +1,9 @@
+import { useLocale } from "./Locale"
 import { useState, useEffect } from "react"
 import { client } from "@/lib/cloud"
 import { vendors, ModelOption, tasks } from "@/lib/ai"
 import { CV, toText, section } from "@/lib/resume"
+import { AtsReport, tailor, translationFields, translated } from "./Insights"
 import { Sparkles } from "lucide-react"
 import { download } from "@/lib/files"
 export function Assistant({
@@ -15,6 +17,7 @@ export function Assistant({
   target?: { id: string; i?: number }
   account: () => void
 }) {
+  const { t } = useLocale()
   const selected = cv.sections.find((s) => s.id === target?.id)
   const [task, set] = useState<string>(
     selected
@@ -32,9 +35,18 @@ export function Assistant({
     [result, out] = useState(""),
     [error, warn] = useState(""),
     [busy, load] = useState(false)
-  const [options, update] = useState<{ models: ModelOption[]; credits: number; plan: string }>()
+  const [options, update] = useState<{
+    models: ModelOption[]
+    credits: number
+    plan: string
+    fallback?: boolean
+  }>()
   const [selection, select] = useState(""),
     [reload, refresh] = useState(0)
+  const [backup, setBackup] = useState(""),
+    [language, translate] = useState("French"),
+    [usedBackup, mark] = useState(false),
+    [source, remember] = useState("")
   const [problem, notice] = useState("")
   useEffect(() => {
     const cloud = client()
@@ -78,9 +90,24 @@ export function Assistant({
   }, [reload])
   const model = options?.models.find((m) => m.version === selection)
   const local = task === tasks[6] || !model
+  const alternate = options?.fallback
+    ? options.models.find(
+        (m) => m.version === backup && m.provider !== model?.provider && m.cost <= options.credits,
+      )
+    : undefined
+  const targeting = task === "Tailor resume"
+  const isTranslation = task === "Translate resume"
+  const structured = targeting || isTranslation
+  const advanced = tasks.slice(7).some((t) => task === t)
+  const access =
+    task === "Interview practice"
+      ? ["premium", "lifetime"].includes(options?.plan || "")
+      : task === "Cover letter" && model
+        ? options?.plan !== "free"
+        : true
   const insufficient = !!model && !!options && options.credits < model.cost
   const kind =
-    task === tasks[0]
+    task === tasks[0] || task === "Tailor resume"
       ? "summary"
       : task === tasks[1]
         ? "experience"
@@ -185,6 +212,7 @@ export function Assistant({
   async function run() {
     warn("")
     if (local) {
+      if (advanced) return
       out(draft())
       return
     }
@@ -193,6 +221,17 @@ export function Assistant({
     try {
       const token = (await client()?.auth.getSession())?.data.session?.access_token
       if (!token) throw Error("Sign in under Account first.")
+      const fields = targeting ? tailor(cv).values : []
+      if (targeting && !fields.some((x) => x.trim()))
+        throw Error("Add a summary, skills or work experience first.")
+      const payload = targeting
+        ? JSON.stringify(fields)
+        : isTranslation
+          ? JSON.stringify(translationFields(cv))
+          : toText(cv).slice(0, 12000)
+      if (payload.length > 12000)
+        throw Error("Shorten the resume before using this tool (12,000 characters maximum).")
+      remember(JSON.stringify(cv))
       const res = await fetch("/api/assist", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
@@ -201,14 +240,23 @@ export function Assistant({
           id: model.id,
           version: model.version,
           consent,
-          resume: toText(cv).slice(0, 12000),
-          original: original.slice(0, 5000),
-          job,
+          resume: payload,
+          language,
+          fallback: alternate ? { id: alternate.id, version: alternate.version } : undefined,
+          original: targeting
+            ? toText(cv).slice(0, 5000)
+            : isTranslation
+              ? ""
+              : original.slice(0, 5000),
+          job: isTranslation ? "" : job,
         }),
       })
       const data = await res.json()
       if (!res.ok) throw Error(data.error)
       update((prev) => prev && { ...prev, credits: data.credits })
+      if (isTranslation) translated(cv, JSON.parse(data.text))
+      if (targeting) tailor(cv, JSON.parse(data.text))
+      mark(!!data.backup)
       out(data.text)
     } catch (e) {
       warn((e as Error).message)
@@ -219,6 +267,20 @@ export function Assistant({
     }
   }
   function apply() {
+    if (source && !local && JSON.stringify(cv) !== source) {
+      warn("Resume changed. Generate again to avoid replacing recent edits.")
+      return
+    }
+    if (structured) {
+      try {
+        edit(targeting ? tailor(cv, JSON.parse(result)).cv : translated(cv, JSON.parse(result)))
+        out("")
+        warn("Changes applied. Use Undo to revert.")
+      } catch {
+        warn("Check field lengths before applying.")
+      }
+      return
+    }
     const dest = s || section(kind || "summary")
     const changed = dest.items.length
       ? { ...dest, items: dest.items.map((v, i) => (i === index ? { ...v, body: result } : v)) }
@@ -233,26 +295,32 @@ export function Assistant({
   }
   return (
     <div className="stack assistant">
-      <h2>Writing assistant</h2>
+      <h2>{t("Writing assistant")}</h2>
       <p>
-        {local
-          ? "Local writing templates and keyword checks use no credits. Resume text stays in your browser."
-          : "Review the draft before applying it. Only successful generations use credits."}
+        {advanced
+          ? "Select a model on your plan. Review each suggestion before using it."
+          : local
+            ? "Local writing templates and keyword checks use no credits. Resume text stays in your browser."
+            : "Review the draft before applying it. Only successful generations use credits."}
       </p>
       <label className="field">
-        Tool
+        {t("Tool")}
         <select
           disabled={busy}
           value={task}
           onChange={(e) => {
             set(e.target.value)
+            mark(false)
+            remember("")
             agree(false)
             out("")
             warn("")
           }}
         >
-          {tasks.map((t) => (
-            <option key={t}>{t}</option>
+          {tasks.map((v) => (
+            <option key={v} value={v}>
+              {t(v)}
+            </option>
           ))}
         </select>
       </label>
@@ -274,12 +342,14 @@ export function Assistant({
                 disabled={busy}
                 onChange={(e) => {
                   select(e.target.value)
+                  setBackup("")
+                  mark(false)
                   agree(false)
                   warn("")
                   out("")
                 }}
               >
-                <option value="">Local draft · free</option>
+                <option value="">{advanced ? "Choose a model" : "Local draft · free"}</option>
                 {options.models.map((m) => (
                   <option key={m.id} value={m.version}>
                     {vendors[m.provider].name} · {m.model} · {m.cost}{" "}
@@ -298,7 +368,7 @@ export function Assistant({
           )}
           <div className="between">
             <button className="link" onClick={account}>
-              Account & credits
+              {t("Account & credits")}
             </button>
             {(options || problem) && (
               <button
@@ -313,6 +383,42 @@ export function Assistant({
               </button>
             )}
           </div>
+          {model &&
+            options?.fallback &&
+            options.models.some(
+              (m) => m.provider !== model.provider && m.cost <= options.credits,
+            ) && (
+              <label className="field">
+                Automatic fallback
+                <select
+                  value={backup}
+                  disabled={busy}
+                  onChange={(e) => {
+                    setBackup(e.target.value)
+                    agree(false)
+                  }}
+                >
+                  <option value="">Off</option>
+                  {options.models
+                    .filter((m) => m.provider !== model.provider && m.cost <= options.credits)
+                    .map((m) => (
+                      <option key={m.id} value={m.version}>
+                        {vendors[m.provider].name} · {m.model} · {m.cost} credits
+                      </option>
+                    ))}
+                </select>
+                <small>
+                  If the first provider fails, credits are returned before the backup runs.
+                </small>
+              </label>
+            )}
+          {!access && (
+            <p className="error">
+              {task === "Interview practice"
+                ? "Requires Premium or Lifetime."
+                : "AI cover letters require a paid plan."}
+            </p>
+          )}
           {insufficient && (
             <p className="error">
               You need more credits for this model. Choose another model or use a local draft.
@@ -320,10 +426,41 @@ export function Assistant({
           )}
         </div>
       )}
-      <label className="field">
-        Job description{task !== tasks[6] ? " (optional)" : ""}
-        <textarea rows={5} maxLength={5000} value={job} onChange={(e) => jobSet(e.target.value)} />
-      </label>
+      {isTranslation ? (
+        <label className="field">
+          {t("Translate to")}
+          <select
+            disabled={busy}
+            value={language}
+            onChange={(e) => {
+              translate(e.target.value)
+              out("")
+              agree(false)
+            }}
+          >
+            {["English", "French", "Arabic", "Spanish", "German", "Portuguese", "Italian"].map(
+              (l) => (
+                <option key={l}>{l}</option>
+              ),
+            )}
+          </select>
+        </label>
+      ) : (
+        <label className="field">
+          {t("Job description")}
+          {task !== tasks[6] && task !== "Tailor resume" ? " (optional)" : ""}
+          <textarea
+            rows={5}
+            maxLength={5000}
+            value={job}
+            disabled={busy}
+            onChange={(e) => {
+              jobSet(e.target.value)
+              agree(false)
+            }}
+          />
+        </label>
+      )}
       {task === tasks[6] ? (
         <>
           <h2>
@@ -333,6 +470,7 @@ export function Assistant({
             {matched.length} of {terms.length} distinct job keywords appear in the resume. This
             simple comparison omits short words and common terms.
           </p>
+          <AtsReport cv={cv} matched={matched} total={terms.length} />
           <b>Missing keywords</b>
           <p>{terms.filter((t) => !words.has(t)).join(", ") || "None"}</p>
         </>
@@ -347,43 +485,68 @@ export function Assistant({
                   onChange={(e) => agree(e.target.checked)}
                 />{" "}
                 I agree to send my role, resume sections and job description to{" "}
-                {model && vendors[model.provider].name} for this task.
+                {model && vendors[model.provider].name}
+                {alternate ? " and, on failure, " + vendors[alternate.provider].name : ""} for this
+                task.
               </label>
             </>
           )}
           <button
             className="primary"
             onClick={run}
-            disabled={busy || (!local && (!consent || insufficient))}
+            disabled={
+              busy ||
+              !access ||
+              (advanced && local) ||
+              (task === "Tailor resume" && !job.trim()) ||
+              (!local && (!consent || insufficient))
+            }
           >
             <Sparkles />
             {busy
               ? "Writing…"
               : local
-                ? "Create local draft"
+                ? advanced
+                  ? t("Choose a cloud model")
+                  : t("Create local draft")
                 : "Generate · " + model?.cost + (model?.cost === 1 ? " credit" : " credits")}
           </button>
           {result && (
             <>
               <label className="field">
-                Review and edit · only keep accurate details
-                <textarea
-                  maxLength={10000}
-                  rows={8}
-                  value={result}
-                  onChange={(e) => out(e.target.value)}
-                />
+                {structured
+                  ? "Review all changed fields before applying."
+                  : "Review and edit · only keep accurate details"}
+                {usedBackup && <small>Generated by the backup model.</small>}
+                {structured ? (
+                  <div className="translation" dir="auto">
+                    {JSON.parse(result).join("\n")}
+                  </div>
+                ) : (
+                  <textarea
+                    maxLength={10000}
+                    rows={8}
+                    value={result}
+                    onChange={(e) => out(e.target.value)}
+                  />
+                )}
               </label>
-              {(tasks as readonly string[]).indexOf(task) < 4 ? (
+              {(tasks as readonly string[]).indexOf(task) < 4 ||
+              task === "Tailor resume" ||
+              isTranslation ? (
                 <button className="primary" onClick={apply}>
-                  Apply to {item?.title || s?.title || kind || "summary"}
+                  {targeting
+                    ? "Apply tailored resume"
+                    : isTranslation
+                      ? "Apply translated resume"
+                      : "Apply to " + (item?.title || s?.title || kind || "summary")}
                 </button>
               ) : (
                 <button
                   className="primary"
                   onClick={() => download(new Blob([result]), task + ".txt")}
                 >
-                  Save text
+                  {t("Save text")}
                 </button>
               )}
             </>

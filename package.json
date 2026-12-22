@@ -7,8 +7,9 @@
     "build": "next build --webpack",
     "start": "next start",
     "test": "node tests/smoke.mjs",
-    "test:db": "node tests/db.mjs && node tests/console-db.mjs && node tests/ai-db.mjs",
+    "test:db": "node tests/db.mjs && node tests/console-db.mjs && node tests/ai-db.mjs && node tests/studio-db.mjs",
     "test:ai": "node tests/providers.mjs && node tests/ai-ui.mjs",
+    "test:studio": "node tests/studio.mjs",
     "test:admin": "node tests/admin.mjs",
     "test:responsive": "node tests/responsive.mjs",
     "postinstall": "node scripts/assets.mjs"

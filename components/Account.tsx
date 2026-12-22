@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { CloudUpload, Trash2, CloudDownload, ShieldCheck } from "lucide-react"
 import { CV, schema } from "@/lib/resume"
 import { client } from "@/lib/cloud"
-import { price, Plan, Gateway } from "@/lib/console"
+import { price, money, Plan, Gateway } from "@/lib/console"
 import { IconButton } from "./Controls"
 import { SignIn } from "./SignIn"
 type Info = {
@@ -16,9 +16,12 @@ type Info = {
   portal: boolean
   managed: boolean
   pack: boolean
+  trial?: boolean
   pending: string | null
 }
 export function Account({ cv, open }: { cv: CV; open: (cv: CV) => void }) {
+  const [yearly, annual] = useState(false),
+    [coupon, code] = useState("")
   const [info, update] = useState<Info>()
   const [message, note] = useState(""),
     [busy, load] = useState(false),
@@ -161,20 +164,51 @@ export function Account({ cv, open }: { cv: CV; open: (cv: CV) => void }) {
               Manage Stripe subscription
             </button>
           )}
-          {info.plan === "lifetime" && info.pack && info.methods.some((m) => m.id === "stripe") && (
-            <button
-              className="secondary"
-              disabled={busy}
-              onClick={() => request("checkout", { provider: "stripe", plan: "credits" })}
-            >
-              Test purchase · 100 credits
-            </button>
-          )}
-          {info.plan === "free" && info.methods.length > 0 && (
+          {info.plan !== "free" &&
+            !info.trial &&
+            info.pack &&
+            info.methods.some((m) => m.id === "stripe") && (
+              <button
+                className="secondary"
+                disabled={busy}
+                onClick={() => request("checkout", { provider: "stripe", plan: "credits" })}
+              >
+                Buy 100 credits · view price at checkout
+              </button>
+            )}
+          {(info.plan === "free" || info.trial) && info.methods.length > 0 && (
             <>
-              <b>Sandbox checkout · no real charges</b>
+              <b>
+                {process.env.NEXT_PUBLIC_BILLING_LIVE === "true"
+                  ? "Checkout"
+                  : "Sandbox checkout · no real charges"}
+              </b>
+              {info.methods.some((m) => m.id === "stripe") && (
+                <>
+                  <label className="field">
+                    Subscription
+                    <select
+                      value={yearly ? "year" : "month"}
+                      onChange={(e) => annual(e.target.value === "year")}
+                    >
+                      <option value="month">Monthly</option>
+                      <option value="year">Yearly · two months free</option>
+                    </select>
+                  </label>
+                  {yearly && <p>Includes 12 months of credits up front.</p>}
+                  <label className="field">
+                    Coupon for first subscription invoice
+                    <input
+                      value={coupon}
+                      maxLength={24}
+                      placeholder="Optional code"
+                      onChange={(e) => code(e.target.value)}
+                    />
+                  </label>
+                </>
+              )}
               {info.plans
-                .filter((p) => p.id !== "free")
+                .filter((p) => p.id !== "free" && !(info.trial && p.id === "lifetime"))
                 .map((p) => (
                   <div className="stack" key={p.id}>
                     {info.methods
@@ -191,7 +225,10 @@ export function Account({ cv, open }: { cv: CV; open: (cv: CV) => void }) {
                                 disabled={busy}
                                 onClick={() => request("bank")}
                               >
-                                {m.label} · {p.name} · {price(p)}
+                                {m.label} · {p.name} ·{" "}
+                                {yearly && p.id !== "lifetime"
+                                  ? money(p.price * 10) + " / year"
+                                  : price(p)}
                               </button>
                             )}
                           </div>
@@ -200,9 +237,14 @@ export function Account({ cv, open }: { cv: CV; open: (cv: CV) => void }) {
                             key={m.id}
                             disabled={busy}
                             className="secondary"
-                            onClick={() => request("checkout", { provider: m.id, plan: p.id })}
+                            onClick={() =>
+                              request("checkout", { provider: m.id, plan: p.id, yearly, coupon })
+                            }
                           >
-                            {m.label} · {p.name} · {price(p)}
+                            {m.label} · {p.name} ·{" "}
+                            {yearly && p.id !== "lifetime"
+                              ? money(p.price * 10) + " / year"
+                              : price(p)}
                           </button>
                         ),
                       )}

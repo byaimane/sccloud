@@ -35,9 +35,9 @@ export function Analytics({
   )
   const max = Math.max(400, Math.ceil(Math.max(...totals) / 400) * 400)
   const ticks = range === 7 ? 7 : 6
-  const colors = ["#345ff1", "#8b6af6", "#18b89a"]
+  const colors = ["#345ff1", "#8b6af6", "#18b89a", "#ed9e32"]
   const distribution = plans.map((p) => users.filter((u) => u.plan === p.id).length)
-  const customers = users.filter((u) => u.plan !== "free" && !u.suspended)
+  const customers = users.filter((u) => u.plan !== "free" && !u.trial && !u.suspended)
   const stats = [
     {
       name: "Revenue",

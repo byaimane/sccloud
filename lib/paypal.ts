@@ -1,4 +1,7 @@
-const base = "https://api-m.sandbox.paypal.com"
+const base =
+  process.env.NEXT_PUBLIC_BILLING_LIVE === "true"
+    ? "https://api-m.paypal.com"
+    : "https://api-m.sandbox.paypal.com"
 export async function paypal() {
   const basic = Buffer.from(
     process.env.PAYPAL_CLIENT_ID + ":" + process.env.PAYPAL_CLIENT_SECRET,
@@ -12,7 +15,7 @@ export async function paypal() {
     body: "grant_type=client_credentials",
     cache: "no-store",
   })
-  if (!login.ok) throw Error("PayPal sandbox login failed.")
+  if (!login.ok) throw Error("PayPal login failed.")
   const { access_token } = await login.json()
   return async (path: string, body?: unknown, requestId?: string) => {
     const result = await fetch(base + "/v2/checkout/orders" + path, {
@@ -26,7 +29,7 @@ export async function paypal() {
       body: body ? JSON.stringify(body) : undefined,
       cache: "no-store",
     })
-    if (!result.ok) throw Error("PayPal sandbox request failed.")
+    if (!result.ok) throw Error("PayPal request failed.")
     return result.json()
   }
 }

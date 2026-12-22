@@ -53,6 +53,7 @@ export type Profile = {
   plans: Plan[]
   methods: Gateway[]
   managed: boolean
+  trial?: boolean
 }
 export async function member(req: NextRequest) {
   const client = requestDb(req)
@@ -69,11 +70,16 @@ export async function member(req: NextRequest) {
 }
 export function readyMethods(): Provider[] {
   const env = process.env
-  if (env.NEXT_PUBLIC_BILLING_TEST !== "true")
+  const live = process.env.NEXT_PUBLIC_BILLING_LIVE === "true"
+  if (live && !env.APP_URL?.startsWith("https://")) return []
+  if (!live && env.NEXT_PUBLIC_BILLING_TEST !== "true")
     return env.RESUMECRAFT_BANK_TEST === "true" ? ["bank"] : []
   const ready: Provider[] = ["bank"]
   if (env.APP_URL && env.SUPABASE_SECRET_KEY) {
-    if (env.STRIPE_SECRET_KEY?.startsWith("sk_test_") && env.STRIPE_WEBHOOK_SECRET)
+    if (
+      env.STRIPE_SECRET_KEY?.startsWith(live ? "sk_live_" : "sk_test_") &&
+      env.STRIPE_WEBHOOK_SECRET
+    )
       ready.push("stripe")
     if (env.PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET) ready.push("paypal")
   }
@@ -81,7 +87,8 @@ export function readyMethods(): Provider[] {
 }
 export async function permitted(req: NextRequest, template?: string) {
   if (
-    process.env.NEXT_PUBLIC_BILLING_TEST !== "true" ||
+    (process.env.NEXT_PUBLIC_BILLING_LIVE !== "true" &&
+      process.env.NEXT_PUBLIC_BILLING_TEST !== "true") ||
     (template && ["Modern", "Minimalist", "ATS"].includes(template))
   )
     return true

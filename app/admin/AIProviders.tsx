@@ -24,7 +24,12 @@ function examples(): ModelConfig[] {
     model: vendors[provider].example,
     id: crypto.randomUUID(),
     version: crypto.randomUUID(),
-    plans: i === 0 ? ["free", "pro", "lifetime"] : i === 1 ? ["lifetime"] : ["pro", "lifetime"],
+    plans:
+      i === 0
+        ? ["free", "pro", "premium", "lifetime"]
+        : i === 1
+          ? ["lifetime"]
+          : ["pro", "premium", "lifetime"],
     cost: [1, 3, 2][i],
     enabled: true,
   }))

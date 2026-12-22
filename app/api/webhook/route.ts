@@ -1,9 +1,9 @@
 import { NextRequest } from "next/server"
 import { admin, fail } from "@/lib/member"
-import { stripeTest } from "@/lib/billing"
+import { live as production, stripeClient } from "@/lib/billing"
 export async function POST(req: NextRequest) {
   const db = admin(),
-    stripe = stripeTest(),
+    stripe = stripeClient(),
     secret = process.env.STRIPE_WEBHOOK_SECRET
   if (!db || !stripe || !secret) return fail("Disabled", 503)
   let event
@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
   } catch {
     return fail("Invalid signature")
   }
-  if (event.livemode) return fail("Test events only")
+  if (event.livemode !== production) return fail("Incorrect billing mode")
   const ok = Response.json({ ok: true })
   if (event.type === "customer.subscription.deleted") {
     const sub = event.data.object
@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
     if (
       !item ||
       live.metadata.app !== "resumecraft" ||
-      live.metadata.plan !== "pro" ||
+      !["pro", "premium"].includes(live.metadata.plan) ||
       live.status !== "active" ||
       live.latest_invoice !== inv.id
     )
@@ -62,7 +62,8 @@ export async function POST(req: NextRequest) {
       customer: inv.customer,
       ref: inv.id,
       amount: inv.amount_paid,
-      plan: "pro",
+      plan: live.metadata.plan,
+      cadence: item.price.recurring?.interval,
       provider: "stripe",
       sub,
       expires: item.current_period_end,

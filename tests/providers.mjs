@@ -78,3 +78,70 @@ for (const provider of ["openai", "anthropic", "gemini", "mistral", "groq", "dee
 console.log(
   "Six mocked provider integrations, identity verification, consent, refunds and error redaction passed",
 )
+const fallback = { id: crypto.randomUUID(), version: crypto.randomUUID() }
+const attempt = async (
+  task,
+  plan,
+  { error = false, language, resume = "UX", job = "Design", fallbackAllowed = true } = {},
+) => {
+  const calls = []
+  const send = async (url, init) => {
+    if (url.endsWith("/auth/v1/user")) return Response.json({ id: uid })
+    const body = JSON.parse(init.body)
+    if (url.endsWith("resumecraft_ai_job")) {
+      calls.push(body.op)
+      return Response.json(
+        body.op === "reserve"
+          ? {
+              ticket: "example",
+              key: "key-only-for-testing",
+              model: "demo",
+              provider: body.ref === fallback.id ? "mistral" : "groq",
+              plan,
+              fallback: fallbackAllowed,
+            }
+          : { state: body.op === "complete" ? "completed" : "refunded", credits: 5 },
+      )
+    }
+    if (error && url.includes("groq.com")) return Response.json({}, { status: 500 })
+    return Response.json({
+      choices: [{ message: { content: language ? '["Traduction"]' : "An approved result" } }],
+    })
+  }
+  const result = await handle(
+    new Request("https://example.org", {
+      method: "POST",
+      headers: { authorization: "Bearer mock" },
+      body: JSON.stringify({ ...input, task, language, resume, job, fallback }),
+    }),
+    env,
+    send,
+  )
+  return { status: result.status, data: await result.json(), calls }
+}
+const retry = await attempt("LinkedIn profile", "pro", { error: true })
+assert.equal(retry.data.backup, true)
+assert.deepEqual(retry.calls, ["reserve", "refund", "reserve", "complete"])
+assert.equal(
+  (await attempt("LinkedIn profile", "pro", { error: true, fallbackAllowed: false })).status,
+  502,
+)
+assert.equal((await attempt("Cover letter", "free")).status, 403)
+assert.equal((await attempt("Interview practice", "pro")).status, 403)
+assert.equal((await attempt("Interview practice", "premium")).status, 200)
+assert.equal((await attempt("Tailor resume", "premium", { job: "" })).status, 400)
+assert.equal(
+  (await attempt("Translate resume", "premium", { language: "French", resume: '["Hello"]' }))
+    .status,
+  200,
+)
+assert.equal(
+  (
+    await attempt("Translate resume", "premium", {
+      language: "French",
+      resume: '["Hello","Different"]',
+    })
+  ).status,
+  502,
+)
+console.log("Paid task rules, fallback refunds and translation validation passed")

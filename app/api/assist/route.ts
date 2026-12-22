@@ -8,6 +8,10 @@ const input = z.object({
   id: z.uuid(),
   version: z.uuid(),
   consent: z.literal(true),
+  fallback: z.object({ id: z.uuid(), version: z.uuid() }).optional(),
+  language: z
+    .enum(["English", "French", "Arabic", "Spanish", "German", "Portuguese", "Italian"])
+    .optional(),
   task: z.enum(tasks).exclude(["Job match"]),
   resume: z.string().max(12000),
   original: z.string().max(5000),
@@ -38,7 +42,7 @@ export async function POST(req: NextRequest) {
     const result = await response.json()
     if (!response.ok) return fail(result.error || "AI service unavailable.", response.status)
     return Response.json(
-      { text: result.text, credits: result.credits },
+      { text: result.text, credits: result.credits, backup: result.backup },
       { headers: { "Cache-Control": "private, no-store" } },
     )
   } catch {

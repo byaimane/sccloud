@@ -27,6 +27,9 @@ import {
   LoaderCircle,
 } from "lucide-react"
 import { CV, Section, sample, blank, schema, styleFor } from "@/lib/resume"
+import { Career } from "@/components/Career"
+import { BriefcaseBusiness } from "lucide-react"
+import { useLocale } from "@/components/Locale"
 import { Gallery, Logo, Modal, IconButton } from "@/components/Controls"
 import { Editor, Design } from "@/components/Editor"
 import { Preview } from "@/components/Preview"
@@ -44,6 +47,7 @@ const key = "resumecraft:v1"
 type Library = { active: string; docs: CV[]; dark: boolean; history: string[] }
 const initial: Library = { active: sample.id, docs: [sample], dark: false, history: [] }
 export default function Builder() {
+  const { t } = useLocale()
   const [library, save] = useState(initial)
   const [ready, init] = useState(false),
     [saved, status] = useState("Saved")
@@ -72,6 +76,10 @@ export default function Builder() {
         lib.docs = [next, ...lib.docs]
         lib.active = next.id
         window.history.replaceState(null, "", "/")
+      }
+      if (params.get("ref")?.match(/^[a-f0-9-]{36}$/i)) {
+        localStorage.setItem("rc:ref", params.get("ref")!)
+        show("Career hub")
       }
       if (params.has("account") || location.hash.includes("access_token")) show("Account")
       save(lib)
@@ -174,9 +182,22 @@ export default function Builder() {
           <div className="row brandGroup">
             <Logo />
             <i />
-            <button className="myDocs" aria-label="My resumes" onClick={() => show("My resumes")}>
+            <button
+              className="myDocs"
+              aria-label={t("My resumes")}
+              onClick={() => show("My resumes")}
+            >
               <FolderOpen />
-              <span>My resumes</span>
+              <span>{t("My resumes")}</span>
+            </button>
+            <button
+              className="myDocs careerButton"
+              title={t("Career hub")}
+              aria-label={t("Career hub")}
+              onClick={() => show("Career hub")}
+            >
+              <BriefcaseBusiness />
+              <span>{t("Career hub")}</span>
             </button>
           </div>
           <button
@@ -193,7 +214,7 @@ export default function Builder() {
               title={saved === "Saved" ? "Saved in this browser" : "Save failed"}
             >
               {saved === "Saved" ? <CloudCheck /> : <CloudOff />}
-              {saved}
+              {t(saved)}
             </span>
             <i />
             <IconButton
@@ -219,13 +240,13 @@ export default function Builder() {
               <Redo2 />
             </IconButton>
             <button
-              aria-label="Download"
+              aria-label={t("Download")}
               className="primary download"
               disabled={!!busy}
               onClick={() => show("Download resume")}
             >
               {busy ? <LoaderCircle className="animate-spin" /> : <Download />}
-              <span>{busy || "Download"}</span>
+              <span>{busy || t("Download")}</span>
               <ChevronDown />
             </button>
           </div>
@@ -243,7 +264,7 @@ export default function Builder() {
                   }}
                 >
                   <Icon />
-                  {name}
+                  {t(name)}
                 </button>
               ))}
             </nav>
@@ -252,7 +273,7 @@ export default function Builder() {
               {tab === "Design" && <Design cv={cv} edit={edit} />}
               {tab === "Templates" && (
                 <>
-                  <h2>Choose a template</h2>
+                  <h2>{t("Choose a template")}</h2>
                   <Gallery cv={cv} select={(t) => edit(styleFor(t))} />
                 </>
               )}
@@ -277,17 +298,18 @@ export default function Builder() {
           {mobile ? (
             <>
               <PenLine />
-              Edit resume
+              {t("Edit resume")}
             </>
           ) : (
             <>
               <Eye />
-              Preview
+              {t("Preview")}
             </>
           )}
         </button>
         {popup && (
-          <Modal title={popup} close={() => show("")}>
+          <Modal title={t(popup)} close={() => show("")}>
+            {popup === "Career hub" && <Career cv={cv} account={() => show("Account")} />}
             {popup === "Rename resume" && (
               <form
                 className="stack"
@@ -328,13 +350,17 @@ export default function Builder() {
                     onClick={() => exporting(String(type))}
                   >
                     <Icon />
-                    {String(label)}
+                    {t(String(label))}
                   </button>
                 ))}
                 <p>
-                  PDF{process.env.NEXT_PUBLIC_BILLING_TEST === "true" ? " and Word" : ""} download
-                  runs on the server without saving your data. Choose Print to keep everything on
-                  your device. Word uses a simpler, editable layout.
+                  PDF
+                  {process.env.NEXT_PUBLIC_BILLING_LIVE === "true" ||
+                  process.env.NEXT_PUBLIC_BILLING_TEST === "true"
+                    ? " and Word"
+                    : ""}{" "}
+                  download runs on the server without saving your data. Choose Print to keep
+                  everything on your device. Word uses a simpler, editable layout.
                 </p>
               </div>
             )}
@@ -344,7 +370,7 @@ export default function Builder() {
                 <div className="row wrap">
                   <button className="primary" onClick={() => open(blank())}>
                     <Plus />
-                    New resume
+                    {t("New resume")}
                   </button>
                   <button
                     className="secondary"
@@ -352,7 +378,7 @@ export default function Builder() {
                     disabled={!!busy}
                   >
                     <Upload />
-                    {busy || "Import"}
+                    {busy || t("Import")}
                   </button>
                 </div>
                 <input
@@ -403,7 +429,7 @@ export default function Builder() {
                   className="link"
                   onClick={() => open({ ...sample, id: crypto.randomUUID() })}
                 >
-                  Create from sample
+                  {t("Create from sample")}
                 </button>
                 {history.length > 0 && (
                   <details>
@@ -419,14 +445,14 @@ export default function Builder() {
                 <div className="row between">
                   <button className="link" onClick={() => show("Account")}>
                     <UserCircle />
-                    Account
+                    {t("Account")}
                   </button>
                   <button className="link" onClick={() => save({ ...library, dark: !dark })}>
                     {dark ? <Sun /> : <Moon />}
                     {dark ? "Light" : "Dark"} mode
                   </button>
                   <button className="link" onClick={() => show("Rename resume")}>
-                    Rename
+                    {t("Rename")}
                   </button>
                 </div>
               </div>

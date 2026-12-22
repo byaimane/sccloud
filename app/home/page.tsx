@@ -1,4 +1,5 @@
 "use client"
+import { useLocale, LanguageSelect } from "@/components/Locale"
 import { useState } from "react"
 import { ArrowRight, Check, PenLine, FileDown, PanelsTopLeft } from "lucide-react"
 import { Gallery, Logo } from "@/components/Controls"
@@ -10,7 +11,7 @@ import { useCatalog } from "@/lib/useCatalog"
 const answers = [
   [
     "Can I try it without signing up?",
-    "Yes. The guest editor runs in your browser with all templates, a rule-based writing assistant and free exports. Download a JSON backup to keep a portable copy.",
+    "Yes. The guest editor includes template previews, a local writing assistant and free printing. Premium downloads depend on your plan. Download a JSON backup to keep a portable copy.",
   ],
   [
     "Will my CV work with recruiting software?",
@@ -26,6 +27,7 @@ const answers = [
   ],
 ]
 export default function Home() {
+  const { t } = useLocale()
   const { plans } = useCatalog()
   const [selected, set] = useState(sample.template)
   return (
@@ -33,28 +35,31 @@ export default function Home() {
       <header className="row between">
         <Logo />
         <div className="row">
-          <a href="#templates">Templates</a>
-          <a href="#plans">Pricing</a>
+          <a href="#templates">{t("Templates")}</a>
+          <a href="#plans">{t("Pricing")}</a>
           <a href="#faq">FAQ</a>
+          <a href="/blog">{t("Blog")}</a>
         </div>
+        <LanguageSelect />
         <a href="/" className="primary">
-          Open editor <ArrowRight />
+          {t("Open editor")} <ArrowRight />
         </a>
       </header>
       <div className="hero">
         <div>
-          <div className="eyebrow">Online resume builder</div>
+          <div className="eyebrow">{t("Online resume builder")}</div>
           <h1>
-            Build a job-winning resume <em>in minutes.</em>
+            {t("Build a job-winning resume")} <em>{t("in minutes.")}</em>
           </h1>
           <p>
-            Turn your experience into a polished CV. Edit a real example, see every change live and
-            export a PDF you can send today.
+            {t(
+              "Turn your experience into a polished CV. Edit a real example, see every change live and export a PDF you can send today.",
+            )}
           </p>
           <a className="primary" href="/">
-            Create my resume <ArrowRight />
+            {t("Create my resume")} <ArrowRight />
           </a>
-          <small>No account required</small>
+          <small>{t("No account required")}</small>
         </div>
         <div className="demo">
           <div>
@@ -80,7 +85,7 @@ export default function Home() {
         ))}
       </div>
       <section id="templates">
-        <h2>Find your style</h2>
+        <h2>{t("Find your style")}</h2>
         <Gallery
           cv={{ ...sample, template: selected }}
           select={(t) => {
@@ -90,9 +95,12 @@ export default function Home() {
         />
       </section>
       <section id="plans">
-        <h2>Cloud plans</h2>
-        <p>Preview pricing in USD. Guest editing is free. Live billing is off.</p>
-        <div className="steps">
+        <h2>{t("Cloud plans")}</h2>
+        <p>
+          Prices in USD. Save two months with yearly subscriptions.{" "}
+          {process.env.NEXT_PUBLIC_BILLING_LIVE !== "true" && "Live billing is off."}
+        </p>
+        <div className="steps pricing">
           {plans
             .filter((p) => p.enabled)
             .map((plan) => (
@@ -106,7 +114,7 @@ export default function Home() {
                   </p>
                 ))}
                 <a className="secondary" href={plan.id === "free" ? "/" : "/?account"}>
-                  {plan.id === "free" ? "Try for free" : "View account options"}
+                  {t(plan.id === "free" ? "Try for free" : "View account options")}
                 </a>
               </div>
             ))}
@@ -150,17 +158,19 @@ export default function Home() {
       <section id="privacy">
         <h2>Privacy and terms</h2>
         <p>
-          Guest drafts and export history stay in local storage until you delete them or clear site
-          data. PDF download sends the current CV to the rendering server for processing. Use Print
-          for an entirely local PDF. Cloud backups, authentication, AI tools and test checkout use
-          Supabase, your selected AI provider and Stripe or PayPal when configured. AI drafts share
-          your role, resume sections and job description only after consent. No advertising or
-          analytics cookies are used.
+          Job applications, guest drafts and export history stay in local storage until you delete
+          them or clear site data. PDF download sends the current CV to the rendering server for
+          processing. Use Print for an entirely local PDF. Cloud backups, authentication, AI tools
+          and checkout use Supabase, your selected AI provider and Stripe or PayPal when configured.
+          AI drafts share your role, resume sections and job description only after consent. Public
+          resume and portfolio snapshots are visible to anyone with their link until you revoke it.
+          Marketing emails require opt-in under Career hub → Support. No advertising or analytics
+          cookies are used.
         </p>
         <p>
-          This demo is provided as is. Use content you have permission to share. Check every claim
-          before sending your resume. Sample details are fictional and the portrait is AI-generated.
-          Hiring outcomes are never guaranteed.
+          This service is provided as is. Use content you have permission to share. Check every
+          claim before sending your resume. Sample details are fictional and the portrait is
+          AI-generated. Hiring outcomes are never guaranteed.
         </p>
       </section>
       <footer className="row between">

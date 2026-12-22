@@ -1,11 +1,11 @@
 import { z } from "zod"
 
-export const tiers = ["free", "pro", "lifetime"] as const
+export const tiers = ["free", "pro", "premium", "lifetime"] as const
 export const providers = ["stripe", "paypal", "bank"] as const
 export type Tier = (typeof tiers)[number]
 export type Provider = (typeof providers)[number]
 export const names = { paypal: "PayPal", stripe: "Stripe", bank: "Bank transfer" }
-export const period = { free: "Free", pro: "Monthly", lifetime: "One-time" }
+export const period = { free: "Free", pro: "Monthly", premium: "Monthly", lifetime: "One-time" }
 const label = z.string().trim().min(1).max(60)
 export const planSchema = z
   .object({
@@ -55,6 +55,7 @@ export type Member = z.infer<typeof userSchema> & {
   joined: string
   used: number
   managed?: boolean
+  trial?: boolean
 }
 export type Payment = {
   id: string
@@ -75,17 +76,23 @@ export type Snapshot = Catalog & {
 }
 export const defaults: Plan[] = [
   { id: "free", name: "Free", price: 0, credits: 3, limit: 1, enabled: true },
-  { id: "pro", name: "Pro", price: 499, credits: 100, limit: 0, enabled: true },
+  { id: "pro", name: "Pro", price: 999, credits: 100, limit: 10, enabled: true },
+  { id: "premium", name: "Premium", price: 1999, credits: 300, limit: 0, enabled: true },
   { id: "lifetime", name: "Lifetime", price: 2999, credits: 100, limit: 0, enabled: true },
 ]
 export const money = (n: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n / 100)
 export const price = (p: Plan) =>
-  p.id === "free" ? "$0" : money(p.price) + (p.id === "pro" ? " / month" : " once")
+  p.id === "free"
+    ? "$0"
+    : money(p.price) + (["pro", "premium"].includes(p.id) ? " / month" : " once")
 export const describe = (p: Plan) => [
   p.id === "free" ? "3 cloud templates" : "All 12 templates",
   p.limit ? p.limit + " cloud resume" + (p.limit > 1 ? "s" : "") : "Unlimited cloud drafts",
-  p.credits + (p.id === "pro" ? " monthly" : " one-time") + " AI credits",
+  p.credits + (["pro", "premium"].includes(p.id) ? " monthly" : " one-time") + " AI credits",
+  ...(p.id === "free"
+    ? []
+    : ["AI cover letters", ...(p.id === "pro" ? [] : ["Interview practice & portfolio"])]),
 ]
 export const newMethod = (id: Provider): Gateway => ({
   id,
@@ -96,7 +103,7 @@ export const newMethod = (id: Provider): Gateway => ({
 export const configured = !!(
   process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 )
-export const demoKey = "resumecraft:admin-demo:v2"
+export const demoKey = "resumecraft:admin-demo:v3"
 export const methodInfo = {
   stripe: "Cards and recurring subscriptions",
   paypal: "PayPal wallet for one-time purchases",
@@ -171,7 +178,7 @@ export function demoData(): Snapshot {
       id: "RC-" + (4381 - i),
       owner: u.id,
       provider: u.plan === "pro" ? "stripe" : i % 3 === 2 ? "bank" : "paypal",
-      amount: u.plan === "pro" ? 499 : 2999,
+      amount: u.plan === "pro" ? 999 : 2999,
       at: isoDay(i < 6 ? i * 0.25 : Math.floor(i * 0.29 + (Math.sin(i * 0.47) + 1) * 0.9)),
       plan: u.plan,
       status: i === 8 ? "Pending" : "Paid",

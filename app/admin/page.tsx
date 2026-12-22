@@ -44,6 +44,7 @@ import { Analytics, inRange } from "./Analytics"
 import { EditModal, Plans, Methods, Records, Target, initial } from "./Panels"
 import "./admin.css"
 import { AIProviders } from "./AIProviders"
+import { Business, businessPages } from "./Business"
 const pages = [
   ["Overview", LayoutDashboard],
   ["Users", Users],
@@ -51,6 +52,7 @@ const pages = [
   ["AI providers", Bot],
   ["Payment methods", CreditCard],
   ["Transactions", ReceiptText],
+  ...businessPages,
   ["Activity log", History],
   ["Database", Database],
 ] as const
@@ -266,8 +268,8 @@ export default function Admin() {
         <nav>
           {pages.map(([name, Icon], i) => (
             <div key={name}>
-              {(i === 0 || name === "Activity log") && (
-                <small>{i === 0 ? "Workspace" : "System"}</small>
+              {(i === 0 || name === "Activity log" || name === "AI costs") && (
+                <small>{i === 0 ? "Workspace" : name === "AI costs" ? "Business" : "System"}</small>
               )}
               <button
                 aria-label={name}
@@ -321,7 +323,13 @@ export default function Admin() {
             {page}
           </div>
           <div className="row">
-            <span className="adstatus orange">{preview ? "Sample data" : "Test mode"}</span>
+            <span className="adstatus orange">
+              {preview
+                ? "Sample data"
+                : process.env.NEXT_PUBLIC_BILLING_LIVE === "true"
+                  ? "Live billing"
+                  : "Test mode"}
+            </span>
             {preview && configured ? (
               <a className="secondary" href="/admin">
                 Admin sign in
@@ -387,6 +395,15 @@ export default function Admin() {
           {(page === "Transactions" || page === "Users") && (
             <Records data={data} key={page} edit={edit} mode={page} />
           )}
+          {businessPages.some(([p]) => p === page) && (
+            <Business
+              key={page}
+              page={page}
+              data={data}
+              demo={preview}
+              refresh={() => request(preview)}
+            />
+          )}
           {page === "Plans" && <Plans data={data} edit={edit} />}
           {page === "AI providers" && (
             <AIProviders
@@ -446,6 +463,7 @@ export default function Admin() {
                     if (confirm("Reset this browser’s sample dashboard?")) {
                       localStorage.removeItem(demoKey)
                       localStorage.removeItem(demoKey + ":ai")
+                      localStorage.removeItem("resumecraft:business:1")
                       request(true)
                     }
                   }}

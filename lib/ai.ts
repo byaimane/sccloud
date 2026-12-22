@@ -20,7 +20,7 @@ export const modelConfig = z.object({
     .trim()
     .regex(/^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,119}$/, "Enter a model ID with no spaces or slashes."),
   cost: z.number().int().min(1).max(1000),
-  plans: z.array(z.enum(tiers)).min(1, "Select at least one plan.").max(3),
+  plans: z.array(z.enum(tiers)).min(1, "Select at least one plan.").max(4),
   enabled: z.boolean(),
 })
 export type ModelConfig = z.infer<typeof modelConfig> & { id: string; version: string }
@@ -33,4 +33,8 @@ export const tasks = [
   "Cover letter",
   "Resume review",
   "Job match",
+  "Tailor resume",
+  "Interview practice",
+  "LinkedIn profile",
+  "Translate resume",
 ] as const

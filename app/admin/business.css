@@ -1,0 +1,181 @@
+.adminRoot aside {
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.adminRoot aside nav button {
+  padding-block: 10px;
+}
+.adminRoot aside nav small {
+  margin-top: 21px;
+  margin-bottom: 8px;
+}
+.bizMetrics,
+.bizGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.bizGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.business .module,
+.bizMetrics > div {
+  padding: clamp(16px, 2vw, 26px);
+  overflow-wrap: anywhere;
+}
+.bizMetrics strong {
+  display: block;
+  font:
+    750 clamp(21px, 2vw, 32px) "Manrope Variable",
+    sans-serif;
+  letter-spacing: -0.045em;
+  margin-top: 10px;
+}
+.bizMetrics > div:nth-child(4) strong {
+  color: var(--green);
+}
+.business small {
+  display: block;
+  line-height: 1.6;
+}
+.business hr,
+.business .bizLine {
+  border-color: var(--line);
+}
+.business .bizLine {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.business .primary,
+.business .secondary {
+  align-self: flex-start;
+}
+.business .module p {
+  white-space: pre-line;
+}
+.business .module input[type="color"] {
+  height: 44px;
+  padding: 4px;
+}
+.bizTable {
+  overflow-x: auto;
+}
+.business table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+.business th,
+.business td {
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.business th {
+  font-size: 12px;
+  background: var(--soft);
+  color: var(--muted);
+}
+.business td:not(:first-child),
+.business th:not(:first-child) {
+  text-align: right;
+  white-space: nowrap;
+}
+.brandSample {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  background: var(--soft);
+  padding: 32px;
+  border-radius: 12px;
+  font:
+    800 25px "Manrope Variable",
+    sans-serif;
+}
+.brandSample img {
+  width: 42px;
+  max-height: 55px;
+  object-fit: contain;
+}
+.brandSample span {
+  font-size: 12px;
+  border-radius: 5px;
+  color: white;
+  padding: 4px 7px;
+}
+@media (min-width: 1160px) {
+  .adminRoot .adPlans {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1159px) {
+  .bizMetrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bizGrid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 550px) {
+  .bizMetrics {
+    gap: 10px;
+  }
+  .business .module .careerGrid {
+    grid-template-columns: 1fr;
+  }
+  .business .module .row {
+    flex-wrap: wrap;
+  }
+  .business .bizMetrics strong {
+    font-size: 19px;
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 730px) {
+  .business .bizTable table,
+  .business .bizTable tbody {
+    display: block;
+  }
+  .business .bizTable thead {
+    display: none;
+  }
+  .business .bizTable tr {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    padding: 12px 0 18px;
+    border-top: 1px solid var(--line);
+  }
+  .business .bizTable td {
+    padding: 0;
+    border: 0;
+    text-align: start;
+    font-size: 13px;
+    white-space: normal;
+  }
+  .business .bizTable td:first-child {
+    grid-column: 1/-1;
+  }
+  .business .bizTable td:first-child small {
+    display: inline;
+    margin-left: 7px;
+  }
+  .business .bizTable td:not(:first-child):before {
+    display: block;
+    font-size: 11px;
+    font-weight: 550;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .business .bizTable td:nth-child(2):before {
+    content: "Drafts";
+  }
+  .business .bizTable td:nth-child(3):before {
+    content: "Credits";
+  }
+  .business .bizTable td:nth-child(4):before {
+    content: "Refunds";
+  }
+  .business .bizTable td:nth-child(5):before {
+    content: "Est. cost";
+  }
+}

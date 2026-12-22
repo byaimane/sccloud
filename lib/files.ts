@@ -9,7 +9,9 @@ export function download(blob: Blob, filename: string) {
 }
 export async function exportFile(cv: CV, type: string) {
   if (type === "JSON") return new Blob([JSON.stringify(cv)], { type: "application/json" })
-  const test = process.env.NEXT_PUBLIC_BILLING_TEST === "true"
+  const test =
+    process.env.NEXT_PUBLIC_BILLING_LIVE === "true" ||
+    process.env.NEXT_PUBLIC_BILLING_TEST === "true"
   if (type === "DOCX" && !test) return (await import("./word")).word(cv)
   const headers: Record<string, string> = { "Content-Type": "application/json" }
   if (test) {
