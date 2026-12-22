@@ -1,0 +1,223 @@
+.modelHeading {
+  padding: 21px 24px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.modelHeading small,
+.providerTitle small,
+.vendorGrid small,
+.modelList td small {
+  display: block;
+  margin-top: 5px;
+  font-weight: 440;
+}
+.modelList table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+  font-size: 13px;
+}
+.modelList table small {
+  font-size: 12px;
+}
+.modelList th,
+.modelList td {
+  padding: 17px 14px;
+  border-top: 1px solid #edf0f6;
+  white-space: nowrap;
+}
+.modelList th {
+  font-size: 12px;
+  font-weight: 550;
+  background: #f9fafd;
+  color: var(--muted);
+  padding-block: 12px;
+}
+.modelList th:first-child,
+.modelList td:first-child {
+  text-align: left;
+  padding-left: 24px;
+}
+.modelList .row {
+  gap: 13px;
+}
+.modelList tr:hover {
+  background: #fafbff;
+}
+.modelList td > svg {
+  display: inline;
+  color: #cbd4e2;
+  width: 16px;
+}
+.accessYes {
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: #eaf1ff;
+  color: #305ff2;
+  display: inline-grid;
+  place-items: center;
+}
+.accessYes svg {
+  width: 14px;
+  stroke-width: 2.5;
+}
+.providerTitle {
+  margin-top: 7px;
+}
+.vendorGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.vendorGrid button {
+  text-align: left;
+  justify-content: start;
+  padding: 20px 18px;
+  gap: 12px;
+}
+.vendorGrid button:hover {
+  border-color: #9cbbff;
+  background: #fbfcff;
+}
+.vendorGrid button > svg {
+  margin-left: auto;
+  color: var(--muted);
+}
+.vendorGrid small {
+  font-size: 12px;
+}
+.vendorIcon {
+  width: 39px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  color: white;
+  font-size: 21px;
+  font-weight: 760;
+  font-family: "Manrope Variable", sans-serif;
+  border-radius: 11px;
+  flex: none;
+  font-style: normal;
+}
+.vendorIcon.gemini {
+  background: linear-gradient(135deg, #6e55e1, #4c8fe8);
+}
+.vendorIcon.anthropic {
+  font-family: Georgia, serif;
+}
+.modelEdit .field span,
+.modelEdit legend {
+  font-size: 13px;
+  font-weight: 550;
+}
+.modelEdit small {
+  font-size: 12px;
+}
+.modelEdit svg {
+  width: 16px;
+}
+.modelEdit input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.tierChecks {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-top: 9px;
+}
+.tierChecks label {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  padding: 9px 12px;
+  cursor: pointer;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.tierChecks label:has(:checked) {
+  border-color: #94afff;
+  background: var(--tint);
+  color: #2647b3;
+}
+@media (max-width: 1120px) {
+  .vendorGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .vendorGrid {
+    grid-template-columns: 1fr;
+  }
+  .modelHeading {
+    padding: 19px;
+  }
+  .modelList td,
+  .modelList th {
+    padding: 12px 9px;
+  }
+  .modelList td:first-child,
+  .modelList th:first-child {
+    padding-left: 15px;
+  }
+  .modelEdit {
+    gap: 14px;
+  }
+}
+@media (max-width: 680px) {
+  .modelList table,
+  .modelList tbody {
+    display: block;
+  }
+  .modelList thead {
+    display: none;
+  }
+  .modelList tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) 40px;
+    gap: 12px;
+    padding: 16px;
+    border-top: 1px solid var(--line);
+    align-items: center;
+  }
+  .modelList tr td,
+  .modelList tr td:first-child {
+    padding: 0;
+    border: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .modelList tr td:first-child {
+    grid-area: 1/1/2/4;
+  }
+  .modelList tr td:last-child {
+    grid-area: 1/4/2/5;
+  }
+  .modelList td[data-label] {
+    font-size: 13px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 40px;
+  }
+  .modelList td[data-label]:before {
+    content: attr(data-label);
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    max-width: 100%;
+  }
+  .modelList td:nth-last-child(2) {
+    grid-column: 1/-1;
+    text-align: left;
+  }
+  .modelList .vendorIcon {
+    width: 34px;
+    height: 34px;
+  }
+}

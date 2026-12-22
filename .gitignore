@@ -1,0 +1,14 @@
+.next
+node_modules
+.env*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+public/pdf.worker.min.mjs
+supabase/.temp/
+supabase/.branches/
+*.log
+*.pem
+*.key
+.vercel/
+.DS_Store

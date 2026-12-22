@@ -1,0 +1,3 @@
+# The handler validates each bearer token against Auth before access to server RPCs.
+[functions.resumecraft-ai]
+verify_jwt = false

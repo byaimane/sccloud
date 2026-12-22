@@ -1,0 +1,146 @@
+.home {
+  max-width: 1170px;
+  margin: auto;
+  padding: 0 30px;
+}
+.home header,
+.home footer {
+  height: 88px;
+}
+.home header > .row {
+  gap: 32px;
+  font-weight: 550;
+}
+.home .hero {
+  background: radial-gradient(ellipse at 90% 70%, #d2ddff, transparent 62%), #f2f6ff;
+  display: grid;
+  grid-template-columns: 1fr 0.96fr;
+  gap: 5%;
+  padding: 65px 6% 0;
+  border-radius: 28px;
+  overflow: hidden;
+}
+.home .hero > div:first-child {
+  padding-bottom: 65px;
+}
+.home .eyebrow,
+.home em {
+  font-style: normal;
+  color: var(--blue);
+}
+.home .eyebrow {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+}
+.home .hero > div > h1 {
+  font-size: clamp(40px, 4.5vw, 66px);
+  font-weight: 790;
+  line-height: 1.04;
+  letter-spacing: -0.058em;
+  margin: 18px 0;
+}
+.home > section > p,
+.home details > p,
+.home .steps > div > p,
+.home .hero > div > p {
+  font-size: 16px;
+  line-height: 1.7;
+  color: #54627a;
+  margin: 14px 0;
+}
+.home .hero .primary {
+  width: fit-content;
+  font-size: 16px;
+  margin-top: 26px;
+  padding: 15px 26px;
+}
+.home small {
+  display: block;
+  color: var(--muted);
+  margin-top: 10px;
+}
+.demo {
+  container-type: inline-size;
+  position: relative;
+  transform: rotate(4deg);
+  margin-top: 12px;
+}
+.demo > div {
+  transform: scale(calc(100cqw / 794px));
+  transform-origin: top left;
+  position: absolute;
+  box-shadow: 0 20px 60px #1d3e8a20;
+}
+.home .steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 30px 0;
+}
+.home .steps > div {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 26px;
+}
+.home .steps svg {
+  color: var(--blue);
+  width: 24px;
+  height: 24px;
+}
+.home h3 {
+  font-size: 21px;
+  letter-spacing: -0.04em;
+  font-weight: 650;
+  margin: 8px 0;
+}
+.home > section {
+  margin: 88px auto;
+  max-width: 950px;
+}
+.home > section > h2 {
+  font-size: 34px;
+  letter-spacing: -0.045em;
+}
+.home .steps > div > p {
+  font-size: 14px;
+  display: flex;
+  gap: 10px;
+}
+.home #plans svg {
+  width: 16px;
+}
+.home details {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+.home summary {
+  font-size: 17px;
+  font-weight: 600;
+}
+.home .gallery {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.home .gallery h2 {
+  margin-top: 0;
+}
+@media (max-width: 800px) {
+  .home {
+    padding: 0 16px;
+  }
+  .home header > .row,
+  .demo {
+    display: none;
+  }
+  .home .steps,
+  .home .hero {
+    grid-template-columns: 1fr;
+  }
+  .home .gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.home footer {
+  flex-wrap: wrap;
+}

@@ -1,0 +1,313 @@
+.paper,
+.paper * {
+  box-sizing: border-box;
+  text-align: left;
+  letter-spacing: normal;
+}
+.paper {
+  background: white;
+  color: #2d374b;
+  overflow: hidden;
+  padding: var(--pad);
+  word-break: normal;
+  overflow-wrap: anywhere;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.paper * {
+  margin: 0;
+  padding: 0;
+}
+.paperFlow {
+  height: 100%;
+  column-count: 1;
+  column-gap: calc(var(--pad) * 2);
+  column-fill: auto;
+}
+.paper .cvIntro {
+  break-inside: avoid;
+}
+.paper .cvHead {
+  display: flex;
+  align-items: center;
+  gap: 1.7em;
+}
+.paper .cvPhoto {
+  height: 7.1em;
+  width: 7.1em;
+  object-fit: cover;
+  border-radius: 100%;
+  flex: none;
+}
+.paper h1 {
+  font-weight: 740;
+  line-height: 1.16;
+  color: #162139;
+  letter-spacing: -0.042em;
+  font-size: 2.83em;
+}
+.paper .role {
+  color: var(--accent);
+  font-weight: 520;
+  font-size: 1.4em;
+  margin-top: 0.19em;
+  line-height: 1.3;
+}
+.paper .contacts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 1.38em;
+  row-gap: 0.55em;
+  margin-top: 1.7em;
+  font-size: 0.845em;
+  color: #354259;
+}
+.paper .contacts:empty {
+  display: none;
+}
+.paper .contacts span {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+}
+.paper .contacts svg {
+  width: 1.25em;
+  height: 1.25em;
+  color: var(--accent);
+  flex: none;
+}
+.paper section {
+  margin-top: 1.66em;
+}
+.paper h2 {
+  color: var(--accent);
+  font-size: 1.06em;
+  letter-spacing: 0.115em;
+  font-weight: 740;
+  text-transform: uppercase;
+  line-height: 1.35;
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  margin-bottom: 0.67em;
+  break-after: avoid;
+}
+.paper h2:after {
+  content: "";
+  height: 1.3px;
+  background: #d4dbe7;
+  flex: 1;
+  min-width: 10px;
+}
+.paper p {
+  white-space: pre-line;
+}
+.paper .cvItem + .cvItem {
+  margin-top: 1.25em;
+}
+.paper .job {
+  break-inside: avoid;
+  break-after: avoid;
+}
+.paper .job > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1em;
+  line-height: 1.42;
+}
+.paper strong {
+  font-size: 1.12em;
+  letter-spacing: -0.014em;
+  font-weight: 690;
+  color: #18243a;
+}
+.paper .job span {
+  font-size: 0.93em;
+  color: #475569;
+  font-weight: 500;
+  flex: none;
+  max-width: 42%;
+}
+.paper .org {
+  font-size: 0.99em;
+  color: #4b586b;
+  margin-top: 0.17em;
+}
+.paper .org b {
+  color: var(--accent);
+  font-weight: 600;
+}
+.paper .org i {
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  background: #8a97ab;
+  margin: 0 0.67em;
+  vertical-align: middle;
+  border-radius: 50%;
+}
+.paper ul {
+  list-style: disc outside;
+  margin-top: 0.47em;
+  padding-left: 1.34em;
+}
+.paper li {
+  padding-left: 0.12em;
+  margin-top: 0.22em;
+  break-inside: avoid;
+}
+.paper .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55em;
+}
+.paper .tags span {
+  font-size: 0.92em;
+  background: color-mix(in srgb, var(--accent) 7%, white);
+  padding: 0.27em 0.73em;
+  border-radius: 0.32em;
+}
+.paper:is([data-design="Minimalist"], [data-design="Classic"], [data-design="Fresher"]) .cvHead {
+  justify-content: center;
+}
+.paper:is([data-design="Minimalist"], [data-design="Classic"], [data-design="Fresher"])
+  :is(h1, .role) {
+  text-align: center;
+}
+.paper:is([data-design="Minimalist"], [data-design="Classic"], [data-design="Fresher"]) .contacts {
+  justify-content: center;
+}
+.paper[data-design="Minimalist"] h1 {
+  font-weight: 350;
+  letter-spacing: 0.035em;
+}
+.paper:is(
+    [data-design="Minimalist"],
+    [data-design="Student"],
+    [data-design="Healthcare"],
+    [data-design="Executive"]
+  )
+  h2 {
+  text-transform: none;
+  letter-spacing: -0.02em;
+  font-size: 1.27em;
+}
+.paper:is([data-design="Corporate"], [data-design="Creative"]) .cvHead {
+  background: var(--accent);
+  padding: 1.5em;
+}
+.paper:is([data-design="Corporate"], [data-design="Creative"]) :is(h1, .role) {
+  color: #fff;
+}
+.paper[data-design="Corporate"] .cvPhoto {
+  border-radius: 0;
+}
+.paper[data-design="Creative"] .cvHead {
+  border-radius: 1.5em 0;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+}
+.paper[data-design="Creative"] h2:after,
+.paper[data-design="Minimalist"] h2:after,
+.paper[data-design="ATS"] h2:after,
+.paper[data-design="Healthcare"] h2:after {
+  display: none;
+}
+.paper[data-design="Executive"] .cvIntro {
+  border-top: 5px double var(--accent);
+  padding-top: 1em;
+  border-bottom: 1px solid var(--accent);
+  padding-bottom: 1em;
+}
+.paper[data-design="Executive"] .cvHead,
+.paper[data-design="Classic"] .cvHead {
+  flex-direction: row-reverse;
+  justify-content: space-between;
+}
+.paper[data-design="Student"] h2 {
+  border-left: 5px solid;
+  padding-left: 0.55em;
+}
+.paper[data-design="Student"] .cvPhoto {
+  border-radius: 0.7em;
+  transform: rotate(-4deg);
+}
+.paper[data-design="Fresher"] .cvHead {
+  flex-direction: column;
+  gap: 0.6em;
+}
+.paper[data-design="Fresher"] .cvIntro,
+.paper[data-design="Healthcare"] h2 {
+  background: color-mix(in srgb, var(--accent) 9%, white);
+  padding: 1em;
+  border-radius: 1em;
+}
+.paper[data-design="Healthcare"] h2 {
+  padding: 0.28em 0.8em;
+}
+.paper[data-design="Software Engineer"] :is(h1, h2, .role) {
+  font-family: monospace;
+}
+.paper[data-design="Software Engineer"] h2:before {
+  content: "//";
+}
+.paper[data-design="Software Engineer"] .cvHead {
+  border-left: 6px solid var(--accent);
+  padding-left: 1.25em;
+}
+.paper[data-design="Academic"] h2,
+.paper[data-design="Classic"] h2 {
+  border-bottom: 1px solid;
+  padding-bottom: 0.23em;
+  display: block;
+}
+.paper[data-design="Classic"] h2 {
+  text-align: center;
+}
+.paper[data-design="Academic"] .cvIntro {
+  border-bottom: 4px solid var(--accent);
+  padding-bottom: 1em;
+}
+.paper[data-design="ATS"] h1 {
+  font-size: 2em;
+}
+.paper[data-design="ATS"] h2 {
+  letter-spacing: 0;
+  border-bottom: 1px solid;
+}
+@media print {
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+    height: auto !important;
+    display: block !important;
+    overflow: visible !important;
+  }
+  .workspace,
+  .dialogShade,
+  .toast,
+  .noPrint {
+    display: none !important;
+  }
+  .printOnly {
+    display: block !important;
+  }
+  .paper {
+    padding: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    overflow: visible;
+  }
+  .paperFlow {
+    height: auto;
+    columns: auto;
+  }
+}
+.pageClip .paper {
+  overflow: visible;
+  background: transparent;
+}
